@@ -8,5 +8,4 @@ __pycache__/
 .DS_Store
 data/raw/
 data/processed/
-models/*.pth
 attention_heatmap_test.png
