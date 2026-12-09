@@ -1,0 +1,16 @@
+torch
+torchvision
+torchaudio
+gradio
+fastapi
+uvicorn
+datasets
+pandas
+numpy
+matplotlib
+seaborn
+scikit-learn
+nltk
+sacrebleu
+pyyaml
+tqdm
