@@ -1,4 +1,5 @@
 
+import os
 import gradio as gr
 
 from src.translate import translate_sentence
@@ -20,7 +21,7 @@ def translate_and_visualize(sentence):
     # Align target tokens with attention steps
     target_tokens = target_tokens[:len(attention)]
 
-    # Add EOS label if the model generated an EOS attention step
+    # Add EOS label if needed
     while len(target_tokens) < len(attention):
         target_tokens.append("<eos>")
 
@@ -74,4 +75,7 @@ with gr.Blocks(title="Attention Visualizer") as demo:
 
 
 if __name__ == "__main__":
-    demo.launch()
+    demo.launch(
+        server_name="0.0.0.0",
+        server_port=int(os.environ.get("PORT", 7860))
+    )
