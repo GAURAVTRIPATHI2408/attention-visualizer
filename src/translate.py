@@ -6,9 +6,15 @@ from src.dataset import Vocabulary, SOS_TOKEN, EOS_TOKEN
 from src.model import Encoder, Decoder, Seq2Seq
 
 
+# Reduce CPU thread usage to save memory
+torch.set_num_threads(1)
+torch.set_num_interop_threads(1)
+
+
 # Load configuration
 with open("config.yaml", "r", encoding="utf-8") as file:
     config = yaml.safe_load(file)
+
 
 DEVICE = torch.device("cpu")
 
@@ -25,6 +31,8 @@ vocab_data = torch.load(
 source_vocab = vocab_data["source_vocab"]
 target_vocab = vocab_data["target_vocab"]
 
+del vocab_data
+
 
 # Load trained model
 print("Loading trained model...")
@@ -34,6 +42,7 @@ checkpoint = torch.load(
     map_location=DEVICE,
     weights_only=True
 )
+
 
 encoder = Encoder(
     checkpoint["source_vocab_size"],
@@ -53,12 +62,14 @@ decoder = Decoder(
     checkpoint["target_pad_idx"]
 )
 
+
 model = Seq2Seq(
     encoder,
     decoder,
     checkpoint["source_pad_idx"],
     DEVICE
 ).to(DEVICE)
+
 
 model.load_state_dict(checkpoint["model_state_dict"])
 model.eval()
@@ -82,7 +93,7 @@ def translate_sentence(sentence, max_length=30):
 
     attention_list = []
 
-    with torch.no_grad():
+    with torch.inference_mode():
 
         encoder_outputs, hidden = model.encoder(source_tensor)
 
@@ -120,7 +131,6 @@ def translate_sentence(sentence, max_length=30):
 
     translation = target_vocab.decode(translated_tokens)
 
-    # Convert source token IDs into actual English words
     source_tokens = [
         source_vocab.idx2word[token_id]
         for token_id in tokens

@@ -12,20 +12,15 @@ def translate_and_visualize(sentence):
     if not sentence or not sentence.strip():
         return "Please enter an English sentence.", None
 
-    # Generate translation and attention weights
     translation, source_tokens, attention = translate_sentence(sentence)
 
-    # Prepare French target tokens
     target_tokens = tokenize(translation)
 
-    # Align target tokens with attention steps
     target_tokens = target_tokens[:len(attention)]
 
-    # Add EOS label if needed
     while len(target_tokens) < len(attention):
         target_tokens.append("<eos>")
 
-    # Generate attention heatmap
     heatmap = plot_attention(
         source_tokens,
         target_tokens,
@@ -35,7 +30,6 @@ def translate_and_visualize(sentence):
     return translation, heatmap
 
 
-# Create Gradio interface
 with gr.Blocks(title="Attention Visualizer") as demo:
 
     gr.Markdown(
@@ -63,8 +57,9 @@ with gr.Blocks(title="Attention Visualizer") as demo:
         label="French Translation"
     )
 
-    attention_output = gr.Plot(
-        label="Attention Heatmap"
+    attention_output = gr.Image(
+        label="Attention Heatmap",
+        type="pil"
     )
 
     translate_button.click(
@@ -75,6 +70,7 @@ with gr.Blocks(title="Attention Visualizer") as demo:
 
 
 if __name__ == "__main__":
+
     demo.launch(
         server_name="0.0.0.0",
         server_port=int(os.environ.get("PORT", 7860))
